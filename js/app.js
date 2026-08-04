@@ -177,8 +177,32 @@
   $('lbClose').addEventListener('click', function () { $('lightbox').classList.remove('on'); });
   $('lightbox').addEventListener('click', function (e) { if (e.target === $('lightbox')) $('lightbox').classList.remove('on'); });
 
-  /* ---------- 留言板 ---------- */
+  /* ---------- 留言板（云优先，SDK 失败自动降级本地） ---------- */
   const guests = store.get('cyw_guest', null) || (function () { store.set('cyw_guest', CY.guestSeed); return CY.guestSeed.slice(); })();
+  let cloudMode = false;
+
+  // 云端就绪后：拉取云端留言（空则播种种子留言）
+  if (window.CyCloud) {
+    window.CyCloud.onReady(function () {
+      window.CyCloud.fetchGuests().then(function (list) {
+        if (!list.length) {
+          if (!store.get('cyw_cloud_seeded', false)) {
+            store.set('cyw_cloud_seeded', true);
+            return Promise.all(CY.guestSeed.map(function (g) { return window.CyCloud.addGuest(g).catch(function () {}); }))
+              .then(function () { return window.CyCloud.fetchGuests(); });
+          }
+          return [];
+        }
+        return list;
+      }).then(function (list) {
+        if (!list) return;
+        guests.length = 0;
+        list.forEach(function (g) { guests.push(g); });
+        cloudMode = true;
+        renderGuests();
+      }).catch(function () {});
+    });
+  }
 
   const AV_COLORS = ['#ffd9e8', '#e3dcff', '#d6f0e0', '#fff0c9', '#dcefff', '#ffe3d6'];
   function renderGuests() {
@@ -222,6 +246,14 @@
     store.set('cyw_guest', guests);
     $('gbText').value = '';
     renderGuests();
+    // 云端同步（失败则静默留在本地）
+    if (window.CyCloud && cloudMode) {
+      const entry = guests[0];
+      window.CyCloud.addGuest({ n: entry.n, t: entry.t, x: entry.x }).then(function (g) {
+        const i = guests.indexOf(entry);
+        if (i >= 0) { guests[i]._id = g._id; store.set('cyw_guest', guests); }
+      }).catch(function () {});
+    }
     spawnSpark(window.innerWidth / 2, window.innerHeight / 2, '💌');
   });
 
@@ -546,14 +578,21 @@
         const v = $('gAdminList').querySelector('[data-ri="' + i + '"]').value.trim();
         guests[i].r = v || undefined;
         store.set('cyw_guest', guests);
+        if (window.CyCloud && cloudMode && guests[i]._id) {
+          window.CyCloud.updateReply(guests[i]._id, guests[i].r).catch(function () {});
+        }
         renderGuests(); renderGuestAdmin();
       });
     });
     $('gAdminList').querySelectorAll('[data-gdel]').forEach(function (b) {
       b.addEventListener('click', function () {
         if (!confirm('确定删除这条留言吗？')) return;
+        const g = guests[+b.dataset.gdel];
         guests.splice(+b.dataset.gdel, 1);
         store.set('cyw_guest', guests);
+        if (window.CyCloud && cloudMode && g && g._id) {
+          window.CyCloud.removeGuest(g._id).catch(function () {});
+        }
         renderGuests(); renderGuestAdmin();
       });
     });
