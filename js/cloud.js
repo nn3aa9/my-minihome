@@ -10,7 +10,9 @@
 window.CyCloud = (function () {
   var ENV = 'minihome-d2g0q4ftc7c48c138';   // ← 你的云开发环境 ID（模板占位符：your-env-id-here）
   var COLL = 'guestbook';                   // 数据库集合名（需在控制台手动创建）
-  var OWNER_HOSTS = ['nn3aa9.github.io'];   // ← 允许连接云端的主机白名单（空数组 [] = 任何域名都允��）
+  var OWNER_HOSTS = ['nn3aa9.github.io'];   // ← 允许连接云端的主机白名单（空数组 [] = 任何域名都允许）
+  // 客户端 Publishable Key（Web 端前端凭证，设计上公开可写在前端代码里）
+  var API_KEY = 'eyJhbGciOiJSUzI1NiIsImtpZCI6IjlkMWRjMzFlLWI0ZDAtNDQ4Yi1hNzZmLWIwY2M2M2Q4MTQ5OCJ9.eyJpc3MiOiJodHRwczovL21pbmlob21lLWQyZzBxNGZ0YzdjNDhjMTM4LmFwLXNoYW5naGFpLnRjYi1hcGkudGVuY2VudGNsb3VkYXBpLmNvbSIsInN1YiI6ImFub24iLCJhdWQiOiJtaW5paG9tZS1kMmcwcTRmdGM3YzQ4YzEzOCIsImV4cCI6NDA4OTUyMDM4MSwiaWF0IjoxNzg1ODM3MTgxLCJub25jZSI6IkFkS2E2ZzJRUnNhV3B3aWFSN0JDcEEiLCJhdF9oYXNoIjoiQWRLYTZnMlFSc2FXcHdpYVI3QkNwQSIsIm5hbWUiOiJBbm9ueW1vdXMiLCJzY29wZSI6ImFub255bW91cyIsInByb2plY3RfaWQiOiJtaW5paG9tZS1kMmcwcTRmdGM3YzQ4YzEzOCIsIm1ldGEiOnsicGxhdGZvcm0iOiJQdWJsaXNoYWJsZUtleSJ9LCJ1c2VyX3R5cGUiOiIiLCJjbGllbnRfdHlwZSI6ImNsaWVudF91c2VyIiwiaXNfc3lzdGVtX2FkbWluIjpmYWxzZX0.DWHi3WCgS6IiU7c6Z35C-1fsD0Gyni0BoIsg-vbpRqcJcbTyB57R0ns8HyUFrCk9piXr2lXmOhvomwkgW9IdAcgzUG1fNm381SfPCkMQn_DuT-5-Pmqdy3pLgE1fLdd-nn1VxT3affUPQp9JDcq9ubtmT5SLGhEqVGMH3yI__8o_yvkJY0IrrlmYcllmBErbOiEUBjW596EeAJfwG5BbnZV2QMT0OZycmbZ1zUeqcKMKESEmJLzIM-ji572ggIU_AU0skI7KDIfVTGMmf3BhD9HTFQO8tWFJJKBUQUg1g9_5LCBwDvSk2ND9unqQP42zY1MeWHFoWmbCCG2FB3woIw';
 
   var app = null, db = null, ready = false;
   var readyCbs = [];
@@ -47,7 +49,15 @@ window.CyCloud = (function () {
     try {
       if (!cloudAllowed()) { disabled = true; return; }
       if (!window.cloudbase) throw new Error('CloudBase SDK 未加载');
-      app = window.cloudbase.init({ env: ENV });
+      app = window.cloudbase.init({ env: ENV, accessKey: API_KEY || undefined });
+      // 配置了 Publishable Key 时直接用密钥模式（无需匿名登录）
+      if (API_KEY) {
+        db = app.database();
+        ready = true;
+        readyCbs.forEach(function (cb) { try { cb(); } catch (e) {} });
+        return;
+      }
+      // 未配置密钥（模板二次开发者场景）：回退匿名登录
       var auth = app.auth();
       var state = auth.getLoginState();
       var p = state ? Promise.resolve(state) : auth.signInAnonymously();
