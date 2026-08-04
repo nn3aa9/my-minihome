@@ -35,9 +35,10 @@ cyworld/
 1. **改站名/昵称**：`index.html` 里搜「星眠」「迷你小窝」全局替换
 2. **换头像/像素画**：改 `js/data.js` 里的 16x16 像素画数组，或新增 `art.xxx` 后挂到相册
 3. **换主题色**：改 `css/style.css` 顶部 `:root` 变量（`--pink` / `--lav` 等）
-4. **开/关云端留言板**：
+4. **开/关云端留言板**（`js/cloud.js` 顶部三行配置）：
    - 关闭：从 `index.html` 删掉 `cloudbase` 的 `<script>` 和 `js/cloud.js`，留言自动回落本地存储
-   - 开启：在腾讯云 CloudBase 创建环境 → 建 `guestbook` 集合（权限选「读取全部数据，修改本人数据」）→ 开启匿名登录 → 把环境 ID 填进 `js/cloud.js` 的 `ENV`
+   - 开启：在腾讯云 CloudBase 创建环境 → 建 `guestbook` 集合（权限选「读取全部数据，修改本人数据」）→ 开启匿名登录 → 把环境 ID 填进 `js/cloud.js` 的 `ENV`，并把 `OWNER_HOSTS` 改成你自己的域名（或留空数组 `[]` 表示不限域名）
+   - ⚠️ 额度保护：`OWNER_HOSTS` 是域名白名单，只有名单里的域名才会连接云端。原模板只认 `nn3aa9.github.io`，所以你把代码部署到别处时云端自动关闭、留言存本地——**不会占用原作者的环境额度**；换自己的环境 ID 后才能生效
 5. **换 BGM**：改 `js/bgm.js` 的 `tracks` 数组（midi 音符编号序列）
 
 ## 开源许可

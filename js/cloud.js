@@ -1,15 +1,48 @@
 /* ===== 小窝云端服务（腾讯云 CloudBase） =====
-   留言板数据存云端，全站共享；SDK 未就绪时自动降级为本地存储 */
+   留言板数据存云端，全站共享；SDK 未就绪/域名未授权时自动降级为本地存储
+
+   ★ 额度保护（重要）：
+   - ENV 为占位符时，云端完全关闭（模板默认安全）
+   - OWNER_HOSTS 是"域名白名单"：只有列表里的域名才允许连接云端，
+     别人把代码部署到任何其他域名，云端自动关闭，不会占用本环境的免费额度。
+   - 二次开发者想启用云端：把 ENV 换成自己的环境 ID，
+     并把 OWNER_HOSTS 改成自己的域名，或改为空数组 []（表示不限制域名）。 */
 window.CyCloud = (function () {
-  var ENV = 'minihome-d2g0q4ftc7c48c138';   // ← 你的云开发环境 ID
+  var ENV = 'minihome-d2g0q4ftc7c48c138';   // ← 你的云开发环境 ID（模板占位符：your-env-id-here）
   var COLL = 'guestbook';                   // 数据库集合名（需在控制台手动创建）
+  var OWNER_HOSTS = ['nn3aa9.github.io'];   // ← 允许连接云端的主机白名单（空数组 [] = 任何域名都允许）
+
   var app = null, db = null, ready = false;
   var readyCbs = [];
+  var disabled = false;
 
   function onReady(cb) { if (ready) cb(); else readyCbs.push(cb); }
 
+  // 检查是否允许启用云端（双保险）
+  function cloudAllowed() {
+    // 1) 占位符检测：环境 ID 还是默认占位符 → 关闭云端
+    if (!ENV || ENV.indexOf('your-env-id') >= 0 || ENV === 'YOUR_ENV_ID') {
+      console.info('[CyCloud] 未配置环境 ID（占位符），云端留言板关闭，使用本地存储。');
+      return false;
+    }
+    // 2) 域名白名单：列表为空 = 不限；非空 = 仅匹配的域名可用
+    if (OWNER_HOSTS && OWNER_HOSTS.length) {
+      var h = (location && location.hostname || '').toLowerCase();
+      var ok = OWNER_HOSTS.some(function (x) {
+        x = String(x || '').toLowerCase().replace(/^https?:\/\//, '');
+        return h === x || h.endsWith('.' + x);
+      });
+      if (!ok) {
+        console.info('[CyCloud] 当前域名 "' + h + '" 不在白名单，云端留言板关闭，使用本地存储。');
+        return false;
+      }
+    }
+    return true;
+  }
+
   function init() {
     try {
+      if (!cloudAllowed()) { disabled = true; return; }
       if (!window.cloudbase) throw new Error('CloudBase SDK 未加载');
       app = window.cloudbase.init({ env: ENV });
       var auth = app.auth({ persistence: 'local' });
@@ -71,6 +104,7 @@ window.CyCloud = (function () {
     ENV: ENV,
     onReady: onReady,
     isReady: function () { return ready; },
+    isDisabled: function () { return disabled; },
     fetchGuests: fetchGuests,
     addGuest: addGuest,
     addOwnerReply: addOwnerReply,
