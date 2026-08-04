@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>星眠的迷你小窝 ♡ 어서오세요~ 2000s复古私人空间</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Varela+Round&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-bg="pink">
+
+<!-- 悬浮动态挂件层 -->
+<div id="floatLayer" aria-hidden="true"></div>
+
+<!-- 顶部 Banner（赛我风大标题 + LCD计数器） -->
+<header class="banner">
+  <div class="banner-inner">
+    <div class="banner-left">
+      <div class="site-logo"><span class="logo-star">★</span> 星眠の迷你小窝 <span class="logo-star">★</span></div>
+      <div class="site-slogan">
+        <marquee scrollamount="3" class="slogan-marquee">✿ 어서오세요 ~ 환영합니다 ♡ 欢迎来到星眠的迷你小窝 ✿ 没有社交 / 没有推送 / 只属于一个人的安静角落 · 我的迷你小窝，藏着所有温柔与碎片日常</marquee>
+      </div>
+    </div>
+    <div class="banner-right">
+      <div class="counter-box">
+        <div class="counter-label">👣 访问人次</div>
+        <div class="counter-lcd"><b id="visitCount">001520</b></div>
+      </div>
+      <div class="date-chip" id="todayChip">—</div>
+      <button class="rbtn bgm-chip" id="bgmTopBtn" title="播放/暂停BGM">♪ BGM</button>
+    </div>
+  </div>
+  <nav class="mainnav">
+    <button class="navbtn active" data-page="home"><span class="nb-ico">🏠</span>小窝首页</button>
+    <button class="navbtn" data-page="diary"><span class="nb-ico">📖</span>日记日志</button>
+    <button class="navbtn" data-page="album"><span class="nb-ico">🖼️</span>相册</button>
+    <button class="navbtn" data-page="doodle"><span class="nb-ico">✏️</span>涂鸦手绘</button>
+    <button class="navbtn" data-page="guest"><span class="nb-ico">💌</span>留言板</button>
+    <button class="navbtn" data-page="about"><span class="nb-ico">🌙</span>关于我</button>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <!-- ========== 首页 ========== -->
+  <section id="page-home" class="page active">
+    <div class="home-grid">
+
+      <!-- 左栏 -->
+      <aside class="col-left">
+        <div class="box">
+          <div class="box-title">♥ 小窝主人</div>
+          <div class="box-body profile-card">
+            <div class="avatar" id="avatarArt"></div>
+            <div class="profile-name">星眠 <span class="lv">Lv.99</span></div>
+            <div class="profile-mood" id="moodText">今日心情：今天也要加油鸭 ✿</div>
+            <div class="profile-stats">
+              <span>日志 <b id="statDiary">6</b></span>
+              <span>相册 <b id="statAlbum">13</b></span>
+              <span>留言 <b id="statGuest">4</b></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">♪ 小窝电台</div>
+          <div class="box-body bgm-box">
+            <div class="eq" id="eqBars"><span></span><span></span><span></span><span></span></div>
+            <div class="bgm-name" id="bgmName">星星午睡曲</div>
+            <div class="bgm-ctrl">
+              <button class="rbtn" id="bgmPlayBtn">▶ 播放</button>
+              <button class="rbtn" id="bgmNextBtn">⏭ 换一首</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">★ 最近访客</div>
+          <div class="box-body">
+            <ul class="mini-list" id="visitorList"></ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- 中栏 -->
+      <main class="col-center">
+        <div class="welcome-box">
+          <div class="welcome-msg">
+            <span class="wm-kr">어서오세요 ♡</span>
+            <span class="wm-cn">欢迎来到星眠的迷你小窝</span>
+            <span class="wm-sub">这里没有社交没有推送，只有温柔的碎片日常，随便逛逛吧 ✿</span>
+          </div>
+          <div class="welcome-tags">
+            <span class="wtag wtag-pink">♪ 음악</span>
+            <span class="wtag wtag-blue">✿ 사진</span>
+            <span class="wtag wtag-yellow">✦ 일기</span>
+            <span class="wtag wtag-green">♥ 친구</span>
+            <span class="wtag wtag-purple">☆ 취미</span>
+          </div>
+        </div>
+
+        <div class="box room-box">
+          <div class="box-title"><span class="bt-icon">🏠</span> 미니룸 · 我的迷你房间 <span class="room-sub">第 <b id="visitCount2">001520</b> 位客人欢迎光临 ♡</span></div>
+          <div class="box-body room-body">
+            <svg id="roomSvg" viewBox="0 0 640 440" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <pattern id="chk" width="42.5" height="42.5" patternUnits="userSpaceOnUse">
+                  <rect width="42.5" height="42.5" fill="#fff4ec"/>
+                  <rect width="21.25" height="21.25" fill="#ffe9d8"/>
+                  <rect x="21.25" y="21.25" width="21.25" height="21.25" fill="#ffe9d8"/>
+                </pattern>
+                <pattern id="wp1" width="18" height="18" patternUnits="userSpaceOnUse">
+                  <rect width="18" height="18" fill="#f7e8ff"/>
+                  <circle cx="4" cy="4" r="1.6" fill="#e7c8ff"/>
+                  <circle cx="13" cy="12" r="1" fill="#ffd6ea"/>
+                </pattern>
+                <pattern id="wp2" width="18" height="18" patternUnits="userSpaceOnUse">
+                  <rect width="18" height="18" fill="#f0dcfd"/>
+                  <circle cx="4" cy="4" r="1.6" fill="#dbb6f5"/>
+                  <circle cx="13" cy="12" r="1" fill="#ffc9e0"/>
+                </pattern>
+              </defs>
+
+              <!-- 墙壁 -->
+              <polygon points="80,300 320,180 320,40 80,160" fill="url(#wp1)" stroke="#d9b8e6" stroke-width="2"/>
+              <polygon points="560,300 320,180 320,40 560,160" fill="url(#wp2)" stroke="#d9b8e6" stroke-width="2"/>
+              <!-- 踢脚线 -->
+              <polygon points="80,300 320,180 320,172 80,292" fill="#e9c4dd"/>
+              <polygon points="560,300 320,180 320,172 560,292" fill="#dcb8d0"/>
+
+              <!-- 左墙海报 -->
+              <polygon points="123,223 181,195 181,145 123,173" fill="#ffffff" stroke="#e7b7d4" stroke-width="3"/>
+              <text x="142" y="198" font-size="26" fill="#ff6b9d">♥</text>
+              <polygon points="200,180 238,161 238,121 200,140" fill="#eaf6ff" stroke="#b7d4e7" stroke-width="3"/>
+              <text x="210" y="162" font-size="18" fill="#ffd166">★</text>
+
+              <!-- 左墙串灯 -->
+              <path d="M80,170 Q200,140 320,50" fill="none" stroke="#c9a7eb" stroke-width="1.5"/>
+              <g class="bulbs">
+                <circle cx="116" cy="160" r="7" fill="#ff9ebb" opacity="0.3"/><circle cx="116" cy="160" r="4" fill="#ff9ebb"/>
+                <circle cx="152" cy="147" r="7" fill="#ffd166" opacity="0.3"/><circle cx="152" cy="147" r="4" fill="#ffd166"/>
+                <circle cx="188" cy="131" r="7" fill="#8ecae6" opacity="0.3"/><circle cx="188" cy="131" r="4" fill="#8ecae6"/>
+                <circle cx="224" cy="112" r="7" fill="#b8e0a5" opacity="0.3"/><circle cx="224" cy="112" r="4" fill="#b8e0a5"/>
+                <circle cx="260" cy="91" r="7" fill="#ff9ebb" opacity="0.3"/><circle cx="260" cy="91" r="4" fill="#ff9ebb"/>
+                <circle cx="296" cy="67" r="7" fill="#ffd166" opacity="0.3"/><circle cx="296" cy="67" r="4" fill="#ffd166"/>
+              </g>
+
+              <!-- 右墙窗户 -->
+              <polygon points="380,180 476,228 476,158 380,110" fill="#bfe3ff" stroke="#c98d5e" stroke-width="4"/>
+              <line x1="428" y1="134" x2="428" y2="204" stroke="#c98d5e" stroke-width="3"/>
+              <line x1="380" y1="145" x2="476" y2="193" stroke="#c98d5e" stroke-width="3"/>
+              <circle cx="450" cy="165" r="10" fill="#fff3b0"/>
+              <text x="394" y="140" font-size="12" fill="#ffffff">✦</text>
+              <polygon points="380,110 400,120 380,134" fill="#ff9ebb" opacity="0.9"/>
+              <polygon points="476,158 456,148 476,172" fill="#ff9ebb" opacity="0.9"/>
+
+              <!-- 地板（斜二测） -->
+              <g transform="translate(320,300) scale(1,0.5) rotate(45)">
+                <rect x="-170" y="-170" width="340" height="340" fill="url(#chk)" stroke="#e0a08a" stroke-width="3"/>
+              </g>
+              <!-- 门口小地垫 -->
+              <ellipse cx="320" cy="412" rx="30" ry="15" fill="#ffd9e8" stroke="#ff9ebb" stroke-width="2"/>
+              <text x="313" y="416" font-size="11" fill="#ff6b9d">♡</text>
+
+              <!-- 访客脚印 -->
+              <g id="footprintsG" fill="#7a5c3e" opacity="0.55"></g>
+
+              <!-- 地毯 -->
+              <polygon points="320,262 424,300 320,338 216,300" fill="#ffd9e8" stroke="#ff9ebb" stroke-width="2"/>
+              <polygon points="320,278 392,300 320,322 248,300" fill="#fff0f5"/>
+              <text x="311" y="307" font-size="18" fill="#ff6b9d">♥</text>
+
+              <!-- 床 (0,0)-(3,2) -->
+              <polygon points="350,227 260,182 260,210 350,255" fill="#b08968"/>
+              <polygon points="410,197 350,227 350,255 410,225" fill="#a07850"/>
+              <polygon points="320,152 410,197 350,227 260,182" fill="#fff8f0"/>
+              <polygon points="350,161 290,191 290,197 350,167" fill="#f2e9e4"/>
+              <polygon points="290,191 260,176 260,182 290,197" fill="#e8ddd5"/>
+              <polygon points="320,146 350,161 290,191 260,176" fill="#ffffff"/>
+              <polygon points="410,189 350,219 350,227 410,197" fill="#ff7ba9"/>
+              <polygon points="350,219 290,189 290,197 350,227" fill="#ff9ebb"/>
+              <polygon points="350,159 410,189 350,219 290,189" fill="#ffc2d8"/>
+              <text x="358" y="198" font-size="14" fill="#ff4d8d">♥</text>
+
+              <!-- 书架 (0,3)-(1,6) -->
+              <polygon points="260,145 170,190 170,285 260,240" fill="#8a6543"/>
+              <polygon points="170,190 140,175 140,270 170,285" fill="#96714c"/>
+              <polygon points="230,130 260,145 170,190 140,175" fill="#a07850"/>
+              <line x1="260" y1="170" x2="170" y2="215" stroke="#6e4f33" stroke-width="2"/>
+              <line x1="260" y1="200" x2="170" y2="245" stroke="#6e4f33" stroke-width="2"/>
+              <!-- 第一排书 -->
+              <polygon points="257.3,146.4 244.7,152.7 244.7,177.7 257.3,171.4" fill="#ff8fab"/>
+              <polygon points="242.9,159.6 230.3,165.9 230.3,184.9 242.9,178.6" fill="#ffd166"/>
+              <polygon points="228.5,160.8 215.9,167.1 215.9,192.1 228.5,185.8" fill="#8ecae6"/>
+              <polygon points="214.1,174 201.5,180.3 201.5,199.3 214.1,193" fill="#b8e0a5"/>
+              <polygon points="199.7,175.2 187.1,181.5 187.1,206.5 199.7,200.2" fill="#c9a7eb"/>
+              <!-- 第二排书 -->
+              <polygon points="257.3,175.4 244.7,181.7 244.7,207.7 257.3,201.4" fill="#8ecae6"/>
+              <polygon points="242.9,182.6 230.3,188.9 230.3,214.9 242.9,208.6" fill="#ff8fab"/>
+              <polygon points="228.5,195.8 215.9,202.1 215.9,222.1 228.5,215.8" fill="#b8e0a5"/>
+              <polygon points="214.1,197 201.5,203.3 201.5,229.3 214.1,223" fill="#ffd166"/>
+              <polygon points="199.7,204.2 187.1,210.5 187.1,236.5 199.7,230.2" fill="#ff9ebb"/>
+              <!-- 书架顶小闹钟 -->
+              <circle cx="212" cy="120" r="11" fill="#ffffff" stroke="#a07850" stroke-width="3"/>
+              <line x1="212" y1="120" x2="212" y2="113" stroke="#5b4a42" stroke-width="2"/>
+              <line x1="212" y1="120" x2="217" y2="122" stroke="#5b4a42" stroke-width="2"/>
+
+              <!-- 书桌 (5,0)-(7,1) -->
+              <polygon points="530,251 500,266 500,300 530,285" fill="#b07f52"/>
+              <polygon points="500,266 440,236 440,270 500,300" fill="#c98d5e"/>
+              <polygon points="470,221 530,251 500,266 440,236" fill="#d9a06b"/>
+              <!-- 电脑屏幕 -->
+              <polygon points="483.5,216.3 495.5,210.3 495.5,238.3 483.5,244.3" fill="#3f3f5c"/>
+              <polygon points="462.5,205.8 483.5,216.3 483.5,244.3 462.5,233.8" fill="#4a4a68"/>
+              <polygon points="465.5,209.3 480.5,217.3 480.5,240.3 465.5,231.3" fill="#bfe3ff"/>
+              <text x="469" y="228" font-size="9" fill="#4a90c9">♪</text>
+              <!-- 键盘 -->
+              <polygon points="455,229.5 482,234 473,247.5 446,238.5" fill="#ffffff" stroke="#d8cfc4" stroke-width="1"/>
+              <!-- 椅子 (5,2)-(6,3) -->
+              <polygon points="470,280 440,295 440,315 470,300" fill="#e87ea5"/>
+              <polygon points="440,295 410,280 410,300 440,315" fill="#f28fb0"/>
+              <polygon points="440,265 470,280 440,295 410,280" fill="#ff9ebb"/>
+              <polygon points="470,256 440,271 440,295 470,280" fill="#ff9ebb"/>
+
+              <!-- 绿植 (6,5)-(7,6) -->
+              <circle cx="350" cy="316" r="14" fill="#6aa84f"/>
+              <circle cx="338" cy="324" r="10" fill="#7fbf6a"/>
+              <circle cx="362" cy="324" r="10" fill="#7fbf6a"/>
+              <polygon points="380,344 350,359 350,375 380,360" fill="#b25f3e"/>
+              <polygon points="350,359 320,344 320,360 350,375" fill="#d08054"/>
+              <polygon points="350,329 380,344 350,359 320,344" fill="#c96f4a"/>
+
+              <!-- 小边桌 + 收音机 (1,6)-(2,7) -->
+              <polygon points="200,278 170,293 170,315 200,300" fill="#b07f52"/>
+              <polygon points="170,293 140,278 140,300 170,315" fill="#c98d5e"/>
+              <polygon points="170,263 200,278 170,293 140,278" fill="#d9a06b"/>
+              <polygon points="191,260 177.5,266.8 177.5,284.8 191,278" fill="#55606d"/>
+              <polygon points="177.5,266.8 156.5,256.3 156.5,274.3 177.5,284.8" fill="#8b98a5"/>
+              <polygon points="170,249.5 191,260 177.5,266.8 156.5,256.3" fill="#6c7a89"/>
+              <circle cx="171" cy="269" r="4" fill="#3a4550"/>
+              <circle cx="163" cy="264" r="4" fill="#3a4550"/>
+              <text class="note note1" x="168" y="240" font-size="16" fill="#c9a7eb">♪</text>
+              <text class="note note2" x="184" y="230" font-size="13" fill="#ff9ebb">♫</text>
+
+              <!-- 地毯上的猫 -->
+              <g class="cat">
+                <ellipse cx="288" cy="312" rx="14" ry="8" fill="#ffffff" stroke="#d8cfc4" stroke-width="1.5"/>
+                <circle cx="274" cy="307" r="7" fill="#ffffff" stroke="#d8cfc4" stroke-width="1.5"/>
+                <polygon points="269,302 271,297 273,302" fill="#ffffff" stroke="#d8cfc4" stroke-width="1"/>
+                <polygon points="276,302 278,297 280,302" fill="#ffffff" stroke="#d8cfc4" stroke-width="1"/>
+                <path d="M301,310 q8,-2 7,-9" fill="none" stroke="#d8cfc4" stroke-width="2.5" stroke-linecap="round"/>
+                <line x1="270" y1="307" x2="273" y2="307" stroke="#8a7a6a" stroke-width="1.2"/>
+                <line x1="276" y1="307" x2="279" y2="307" stroke="#8a7a6a" stroke-width="1.2"/>
+              </g>
+              <text class="zzz" x="252" y="292" font-size="11" fill="#b0a08e">Z z z</text>
+
+              <!-- 像素小人（小窝主人） -->
+              <ellipse cx="355" cy="322" rx="12" ry="4" fill="#000000" opacity="0.12"/>
+              <g id="roomChar">
+                <rect x="349" y="300" width="4" height="10" fill="#5b4a42"/>
+                <rect x="357" y="300" width="4" height="10" fill="#5b4a42"/>
+                <polygon points="346,280 364,280 368,300 342,300" fill="#ff8fab"/>
+                <rect x="340" y="282" width="4" height="12" fill="#ff8fab"/>
+                <rect x="366" y="282" width="4" height="12" fill="#ff8fab"/>
+                <rect x="347" y="262" width="16" height="16" rx="3" fill="#ffe0c9"/>
+                <rect x="345" y="258" width="20" height="8" fill="#6b4a3a"/>
+                <rect x="345" y="258" width="4" height="14" fill="#6b4a3a"/>
+                <rect x="365" y="258" width="4" height="14" fill="#6b4a3a"/>
+                <rect x="350" y="270" width="2" height="3" fill="#4a3a32"/>
+                <rect x="358" y="270" width="2" height="3" fill="#4a3a32"/>
+                <rect x="348" y="275" width="3" height="2" fill="#ffb3c1"/>
+                <rect x="359" y="275" width="3" height="2" fill="#ffb3c1"/>
+              </g>
+            </svg>
+            <div class="room-tip">👣 地板上留着访客们的脚印 · 🐱 嘘，猫在午睡</div>
+          </div>
+        </div>
+
+        <div class="box">
+          <div class="box-title">📖 最新日志 <span class="room-sub"><a href="#diary" class="more-link" data-page="diary">更多 »</a></span></div>
+          <div class="box-body" id="homeDiary"></div>
+        </div>
+      </main>
+
+      <!-- 右栏 -->
+      <aside class="col-right">
+        <div class="box">
+          <div class="box-title">💌 最新留言 <span class="room-sub"><a href="#guest" class="more-link" data-page="guest">去留言 »</a></span></div>
+          <div class="box-body" id="homeGuest"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">📅 小窝日历</div>
+          <div class="box-body" id="calendarBox"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">🎲 오늘의 운세 · 今日运势</div>
+          <div class="box-body" id="fortuneBox"></div>
+        </div>
+        <div class="box">
+          <div class="box-title">🎀 小窝公告</div>
+          <div class="box-body notice">
+            <p>· 本站无注册无社交，随便逛 ♡</p>
+            <p>· 留言板长期开放，欢迎踩踩</p>
+            <p>· 喜欢记得留下你的脚印哦</p>
+            <p>· BGM 可以在「关于我」里更换</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== 日记日志 ========== -->
+  <section id="page-diary" class="page">
+    <div class="box">
+      <div class="box-title">📖 星眠的日记本 <span class="room-sub">随笔 / 创作 / 碎碎念</span></div>
+      <div class="box-body diary-list" id="diaryList"></div>
+    </div>
+  </section>
+
+  <!-- ========== 相册 ========== -->
+  <section id="page-album" class="page">
+    <div class="box">
+      <div class="box-title">🖼️ 小窝相册 <span class="room-sub">生活 / 作品 / 氛围感 / 手绘</span></div>
+      <div class="box-body">
+        <div class="album-tabs" id="albumTabs"></div>
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 涂鸦手绘 ========== -->
+  <section id="page-doodle" class="page">
+    <div class="box">
+      <div class="box-title">✏️ 涂鸦板 <span class="room-sub">即兴涂鸦 · 速写 · 乱涂乱画也欢迎</span></div>
+      <div class="box-body doodle-board" id="doodleGrid"></div>
+    </div>
+  </section>
+
+  <!-- ========== 留言板 ========== -->
+  <section id="page-guest" class="page">
+    <div class="box">
+      <div class="box-title">💌 留言板 <span class="room-sub">来都来了，踩一脚再走 ♡</span></div>
+      <div class="box-body">
+        <div class="guest-form">
+          <div class="gf-row">
+            <input type="text" id="gbName" maxlength="12" placeholder="你的昵称（留空就是神秘匿名客）">
+          </div>
+          <div class="gf-row">
+            <textarea id="gbText" rows="3" maxlength="200" placeholder="写点什么吧……"></textarea>
+          </div>
+          <div class="gf-row gf-bottom">
+            <div class="emoji-row" id="emojiRow"></div>
+            <button class="rbtn primary" id="gbSubmit">💌 留下脚印</button>
+          </div>
+        </div>
+        <div class="guest-list" id="guestList"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========== 关于我 ========== -->
+  <section id="page-about" class="page">
+    <div class="about-grid">
+      <div class="box">
+        <div class="box-title">🌙 关于我</div>
+        <div class="box-body about-me">
+          <div class="avatar big" id="avatarArt2"></div>
+          <p>你好呀，我是<b>星眠</b>。</p>
+          <p>喜欢像素画、老网页、下雨天和一切慢慢的东西。白天写代码，晚上在小窝里涂涂画画。</p>
+          <p>这个网站是我的线上房间：没有算法推荐，没有红点提醒，只有我想留下来的碎片日常。</p>
+          <hr class="dot">
+          <p><b>♡ 喜欢：</b>像素艺术 / 芯片音乐 / 草莓牛奶 / 猫咪 / 晚霞</p>
+          <p><b>♡ 座右铭：</b>「慢慢来，比较快。」</p>
+          <p><b>♡ 找到我：</b>
+            <a href="#" class="slink">微博</a> ·
+            <a href="#" class="slink">B站</a> ·
+            <a href="#" class="slink">GitHub</a> ·
+            <a href="mailto:hi@xingmian.home" class="slink">邮箱</a>
+          </p>
+        </div>
+      </div>
+      <div class="box">
+        <div class="box-title">🏠 关于本站</div>
+        <div class="box-body notice">
+          <p>· 站名：星眠的迷你小窝</p>
+          <p>· 建站日：2023-05-20</p>
+          <p>· 风格：2000s 赛我复古 Web2.0</p>
+          <p>· 定位：单人个人展示站 · 零社交零商城</p>
+          <hr class="dot">
+          <p class="dim">内容更新方式：日志 / 相册 / 涂鸦都在 <code>js/data.js</code> 里维护，留言和装修设置保存在浏览器本地。</p>
+        </div>
+        <div class="box-title">🎨 装修小窝</div>
+        <div class="box-body deco-panel">
+          <label>今日心情</label>
+          <input type="text" id="setMood" maxlength="30" placeholder="今天也要加油鸭 ✿">
+          <label>背景音乐</label>
+          <select id="setBgm">
+            <option value="0">星星午睡曲</option>
+            <option value="1">像素晚安</option>
+            <option value="-1">关闭 BGM</option>
+          </select>
+          <label>小窝底色</label>
+          <select id="setBg">
+            <option value="pink">草莓牛奶粉</option>
+            <option value="mint">薄荷糖</option>
+            <option value="night">夜空紫</option>
+            <option value="sky">云朵蓝</option>
+          </select>
+          <button class="rbtn primary" id="setSave">✿ 保存装修</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+  <!-- ========== 主人后台 ========== -->
+  <section id="page-admin" class="page">
+    <!-- 密码门 -->
+    <div class="box" id="adminGate">
+      <div class="box-title">🔑 主人通道</div>
+      <div class="box-body deco-panel" style="max-width:340px;margin:20px auto;">
+        <label>后台暗号</label>
+        <input type="password" id="gatePw" placeholder="默认暗号 1234，记得进来后改掉">
+        <button class="rbtn primary" id="gateBtn">🗝️ 开门</button>
+        <p class="dim" style="text-align:center;">访客看不到这里，这是你的私人管理间 ♡</p>
+      </div>
+    </div>
+
+    <!-- 后台主体 -->
+    <div id="adminPanel" style="display:none;">
+      <div class="about-grid">
+        <div>
+          <div class="box" style="margin-bottom:14px;">
+            <div class="box-title">📖 日志管理 <span class="room-sub">新增 / 编辑 / 删除</span></div>
+            <div class="box-body deco-panel">
+              <label>标题</label>
+              <input type="text" id="dTitle" maxlength="40" placeholder="今天发生了什么……">
+              <label>心情标签</label>
+              <input type="text" id="dMood" maxlength="12" placeholder="☀️ 元气">
+              <label>日期</label>
+              <input type="text" id="dDate" maxlength="10">
+              <label>正文（换行自动分段，支持简单HTML）</label>
+              <textarea id="dHtml" rows="5" style="font-family:inherit;font-size:13px;padding:6px 10px;border:2px solid #e7c9dd;border-radius:8px;outline:none;resize:vertical;"></textarea>
+              <label>话题标签</label>
+              <input type="text" id="dTags" maxlength="40" placeholder="#碎碎念 #日常">
+              <label style="display:flex;align-items:center;gap:6px;">
+                <input type="checkbox" id="dPrivate" style="width:auto;"> 🔒 设为私密日记
+              </label>
+              <div style="display:flex;gap:8px;">
+                <button class="rbtn primary" id="dSubmit">✿ 发布日志</button>
+                <button class="rbtn" id="dCancel" style="display:none;">取消编辑</button>
+              </div>
+              <hr class="dot">
+              <div id="dAdminList"></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="box" style="margin-bottom:14px;">
+            <div class="box-title">🖼️ 相册上传</div>
+            <div class="box-body deco-panel">
+              <label>作品名称</label>
+              <input type="text" id="aTitle" maxlength="20" placeholder="给它起个名字">
+              <label>形式</label>
+              <select id="aType">
+                <option value="emoji">表情卡片</option>
+                <option value="px">像素画</option>
+              </select>
+              <label>表情（表情卡片用）</label>
+              <input type="text" id="aEmoji" maxlength="4" placeholder="🌷">
+              <label>底色（表情卡片用）</label>
+              <select id="aGrad">
+                <option value="linear-gradient(135deg,#fff0f5,#ffd9e8)">樱花粉</option>
+                <option value="linear-gradient(135deg,#dff2ff,#a8d4f0)">云朵蓝</option>
+                <option value="linear-gradient(135deg,#fff8d6,#ffe89e)">奶油黄</option>
+                <option value="linear-gradient(135deg,#e6f7e9,#b8e0a5)">薄荷绿</option>
+                <option value="linear-gradient(135deg,#f3ecff,#d9ccf5)">薰衣草紫</option>
+                <option value="linear-gradient(135deg,#3b3b6d,#6b6b9d)">夜空</option>
+              </select>
+              <label>像素画（像素画用）</label>
+              <select id="aArt"></select>
+              <label>放入分类</label>
+              <select id="aCat"></select>
+              <button class="rbtn primary" id="aSubmit">✿ 放进相册</button>
+              <hr class="dot">
+              <div id="aAdminList"></div>
+            </div>
+          </div>
+          <div class="box" style="margin-bottom:14px;">
+            <div class="box-title">💌 留言管理 <span class="room-sub">回复 / 删除</span></div>
+            <div class="box-body" id="gAdminList"></div>
+          </div>
+          <div class="box">
+            <div class="box-title">⚙️ 后台设置</div>
+            <div class="box-body deco-panel">
+              <label>修改暗号</label>
+              <input type="password" id="newPw" maxlength="20" placeholder="新暗号">
+              <button class="rbtn" id="pwBtn">保存暗号</button>
+              <button class="rbtn" id="logoutBtn">🚪 退出后台</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<footer class="footer">
+  ♡ Thanks for visiting my little home ♡<br>
+  © 2023-2026 星眠的迷你小窝 · 无广告 / 无推送 / 无社交内卷
+  <a href="#admin" class="admin-link" data-page="admin">🔑 主人通道</a>
+</footer>
+
+<!-- 灯箱 -->
+<div class="lightbox" id="lightbox">
+  <div class="lb-close" id="lbClose">✕</div>
+  <div class="lb-inner" id="lbInner"></div>
+  <div class="lb-cap" id="lbCap"></div>
+</div>
+
+<!-- BGM 提示泡 -->
+<div class="bgm-toast" id="bgmToast">♪ 点一下页面，播放小窝BGM</div>
+
+<script src="js/data.js"></script>
+<script src="js/bgm.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
