@@ -526,7 +526,12 @@
 <!-- BGM 提示泡 -->
 <div class="bgm-toast" id="bgmToast">♪ 点一下页面，播放小窝BGM</div>
 
-<script src="https://static.cloudbase.net/cloudbase-js-sdk/1.7.2/cloudbase.full.js"></script>
+<!-- CloudBase SDK v2（jsDelivr +esm 单文件，加载完成后通知 cloud.js） -->
+<script type="module">
+  import cloudbase from "https://cdn.jsdelivr.net/npm/@cloudbase/js-sdk@2.32.0/+esm";
+  window.cloudbase = cloudbase;
+  window.dispatchEvent(new Event("cloudbase-sdk-ready"));
+</script>
 <script src="js/cloud.js"></script>
 <script src="js/data.js"></script>
 <script src="js/bgm.js"></script>
