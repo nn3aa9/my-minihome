@@ -15,6 +15,7 @@ window.CyCloud = (function () {
   var app = null, db = null, ready = false;
   var readyCbs = [];
   var disabled = false;
+  var started = false;
 
   function onReady(cb) { if (ready) cb(); else readyCbs.push(cb); }
 
@@ -40,12 +41,14 @@ window.CyCloud = (function () {
     return true;
   }
 
-  function init() {
+  function start() {
+    if (started) return;
+    started = true;
     try {
       if (!cloudAllowed()) { disabled = true; return; }
       if (!window.cloudbase) throw new Error('CloudBase SDK 未加载');
       app = window.cloudbase.init({ env: ENV });
-      var auth = app.auth({ persistence: 'local' });
+      var auth = app.auth();
       var state = auth.getLoginState();
       var p = state ? Promise.resolve(state) : auth.signInAnonymously();
       p.then(function (s) {
@@ -61,6 +64,18 @@ window.CyCloud = (function () {
     }
   }
 
+  function init() {
+    // SDK 通过 <script type="module"> 异步加载，加载完成后派发 cloudbase-sdk-ready 事件
+    if (window.cloudbase) { start(); return; }
+    window.addEventListener('cloudbase-sdk-ready', start);
+    setTimeout(function () {
+      if (!started) {
+        console.warn('[CyCloud] SDK 加载超时（8s），使用本地存储。');
+        start();
+      }
+    }, 8000);
+  }
+
   function fetchGuests() {
     if (!ready) return Promise.reject(new Error('not ready'));
     return db.collection(COLL).orderBy('createdAt', 'desc').limit(50).get().then(function (res) {
@@ -74,7 +89,7 @@ window.CyCloud = (function () {
     if (!ready) return Promise.reject(new Error('not ready'));
     var data = { n: g.n, t: g.t, x: g.x, owner: false, createdAt: Date.now() };
     return db.collection(COLL).add({ data: data }).then(function (res) {
-      return { _id: res.id, n: g.n, t: g.t, x: g.x, owner: false, createdAt: data.createdAt };
+      return { _id: res.id || res._id, n: g.n, t: g.t, x: g.x, owner: false, createdAt: data.createdAt };
     });
   }
 
@@ -89,7 +104,7 @@ window.CyCloud = (function () {
       createdAt: (originalCreatedAt || Date.now()) + 1
     };
     return db.collection(COLL).add({ data: data }).then(function (res) {
-      return { _id: res.id, n: data.n, x: data.x, owner: true, createdAt: data.createdAt };
+      return { _id: res.id || res._id, n: data.n, x: data.x, owner: true, createdAt: data.createdAt };
     });
   }
 
