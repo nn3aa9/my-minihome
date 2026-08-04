@@ -6,6 +6,21 @@
     set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
   };
 
+  /* ---------- HTML 安全转义（防 XSS） ----------
+     先还原旧数据的半转义实体，再全量转义，杜绝双重编码绕过：
+     输入 <img> / &lt;img&gt; / &amp;lt;img 最终都安全显示为文本 */
+  function unEsc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+      .replace(/&amp;/g, '&');
+  }
+  function esc(s) {
+    return unEsc(s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
   /* ---------- 装修设置 ---------- */
   const settings = store.get('cyw_settings', { mood: '今天也要加油鸭 ✿', bgm: 0, bg: 'pink' });
 
@@ -71,7 +86,7 @@
     while (vlist.length > 8) vlist.pop();
     store.set('cyw_vlist', vlist);
     $('visitorList').innerHTML = vlist.slice(0, 6).map(function (v) {
-      return '<li><span class="vn">👣 ' + v.n + '</span><span class="vt">' + v.t + '</span></li>';
+      return '<li><span class="vn">👣 ' + esc(v.n) + '</span><span class="vt">' + esc(v.t) + '</span></li>';
     }).join('');
   })();
 
@@ -91,11 +106,11 @@
       veil = '<div class="lock-veil"><span class="lock-ico">🔒</span><span class="lock-txt">私密日记 · 只有小窝主人能看 ♡</span></div>';
     }
     return '<article class="diary-card' + (d.private ? ' locked' : '') + '">' +
-      '<div class="dc-head"><span class="dc-title">' + d.title + '</span>' +
-      '<span class="dc-mood">' + d.mood + '</span>' +
-      '<span class="dc-date">' + d.date + '</span></div>' +
+      '<div class="dc-head"><span class="dc-title">' + esc(d.title) + '</span>' +
+      '<span class="dc-mood">' + esc(d.mood) + '</span>' +
+      '<span class="dc-date">' + esc(d.date) + '</span></div>' +
       body + veil +
-      '<div class="dc-tags">' + d.tags + '</div></article>';
+      '<div class="dc-tags">' + esc(d.tags) + '</div></article>';
   }
 
   function renderDiary() {
@@ -109,9 +124,9 @@
     const pub = list.filter(function (d) { return !d.private; });
     $('homeDiary').innerHTML = pub.slice(0, 2).map(function (d) {
       const text = d.html.replace(/<[^>]+>/g, '');
-      return '<div class="home-entry"><div class="he-title">' + d.mood.split(' ')[0] + ' ' + d.title + '</div>' +
-        '<div class="he-meta">' + d.date + ' · ' + d.mood + '</div>' +
-        '<div class="he-text">' + text + '</div></div>';
+      return '<div class="home-entry"><div class="he-title">' + esc(d.mood.split(' ')[0]) + ' ' + esc(d.title) + '</div>' +
+        '<div class="he-meta">' + esc(d.date) + ' · ' + esc(d.mood) + '</div>' +
+        '<div class="he-text">' + esc(text) + '</div></div>';
     }).join('');
   }
   renderDiary();
@@ -134,7 +149,7 @@
   let curTab = 0;
   function renderTabs() {
     $('albumTabs').innerHTML = CY.albums.map(function (a, i) {
-      return '<button class="navbtn' + (i === curTab ? ' active' : '') + '" data-tab="' + i + '">' + a.cat + ' (' + albumItems(i).length + ')</button>';
+      return '<button class="navbtn' + (i === curTab ? ' active' : '') + '" data-tab="' + i + '">' + esc(a.cat) + ' (' + albumItems(i).length + ')</button>';
     }).join('');
     $('albumTabs').querySelectorAll('button').forEach(function (b) {
       b.addEventListener('click', function () { curTab = +b.dataset.tab; renderTabs(); renderAlbum(); });
@@ -143,8 +158,8 @@
   function renderAlbum() {
     const items = albumItems(curTab);
     $('albumGrid').innerHTML = items.map(function (it) {
-      return '<div class="photo-card" data-cap="' + it.t + '">' + artHtml(it, 'photo-art') +
-        '<div class="photo-cap">' + it.t + '</div></div>';
+      return '<div class="photo-card" data-cap="' + esc(it.t) + '">' + artHtml(it, 'photo-art') +
+        '<div class="photo-cap">' + esc(it.t) + '</div></div>';
     }).join('');
     bindLightbox($('albumGrid'));
   }
@@ -152,8 +167,8 @@
 
   /* ---------- 涂鸦 ---------- */
   $('doodleGrid').innerHTML = CY.doodles.map(function (it) {
-    return '<div class="doodle-card" data-cap="' + it.t + '">' + artHtml(it, 'doodle-art') +
-      '<div class="doodle-cap">✎ ' + it.t + '</div></div>';
+    return '<div class="doodle-card" data-cap="' + esc(it.t) + '">' + artHtml(it, 'doodle-art') +
+      '<div class="doodle-cap">✎ ' + esc(it.t) + '</div></div>';
   }).join('');
   bindLightbox($('doodleGrid'));
 
@@ -210,16 +225,16 @@
     if (!guests.length) { $('guestList').innerHTML = '<div class="guest-empty">还没有留言，来抢沙发 ♡</div>'; $('homeGuest').innerHTML = '<div class="guest-empty">虚位以待～</div>'; return; }
     $('guestList').innerHTML = guests.map(function (g, i) {
       const c = AV_COLORS[i % AV_COLORS.length];
-      const emo = g.n === '匿名' ? '👻' : '✿';
+      const emo = esc(g.n) === '匿名' ? '👻' : '✿';
       let reply = '';
-      if (g.r) reply = '<div class="g-reply"><b>星眠 回复：</b>' + g.r + '</div>';
+      if (g.r) reply = '<div class="g-reply"><b>星眠 回复：</b>' + esc(g.r) + '</div>';
       return '<div class="guest-item"><div class="g-avatar" style="background:' + c + '">' + emo + '</div>' +
-        '<div class="g-main"><div class="g-head"><span class="g-name">' + g.n + '</span><span class="g-time">' + g.t + '</span></div>' +
-        '<div class="g-text' + (g.owner ? ' owner-reply' : '') + '">' + g.x + '</div>' + reply + '</div></div>';
+        '<div class="g-main"><div class="g-head"><span class="g-name">' + esc(g.n) + '</span><span class="g-time">' + esc(g.t) + '</span></div>' +
+        '<div class="g-text' + (g.owner ? ' owner-reply' : '') + '">' + esc(g.x) + '</div>' + reply + '</div></div>';
     }).join('');
     $('homeGuest').innerHTML = guests.slice(0, 3).map(function (g) {
-      return '<div class="home-entry"><div class="he-title" style="font-size:12px">' + (g.n === '匿名' ? '👻' : '✿') + ' ' + g.n + '</div>' +
-        '<div class="he-meta">' + g.t + '</div><div class="he-text">' + g.x + '</div></div>';
+      return '<div class="home-entry"><div class="he-title" style="font-size:12px">' + (esc(g.n) === '匿名' ? '👻' : '✿') + ' ' + esc(g.n) + '</div>' +
+        '<div class="he-meta">' + esc(g.t) + '</div><div class="he-text">' + esc(g.x) + '</div></div>';
     }).join('');
   }
   renderGuests();
@@ -234,14 +249,19 @@
     });
   });
 
+  // 防刷：同一浏览器 30 秒内只能留一条言
+  let lastGuestAt = 0;
   $('gbSubmit').addEventListener('click', function () {
     const name = $('gbName').value.trim() || '匿名';
     const text = $('gbText').value.trim();
     if (!text) { alert('写点什么再踩嘛 ♡'); return; }
+    const nowMs = Date.now();
+    if (nowMs - lastGuestAt < 30000) { alert('不要刷屏哦，歇 30 秒再写嘛 ♡'); return; }
+    lastGuestAt = nowMs;
     const now = new Date();
     const pad = function (x) { return String(x).padStart(2, '0'); };
     const t = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-    guests.unshift({ n: name.replace(/</g, '&lt;'), t: t, x: text.replace(/</g, '&lt;') });
+    guests.unshift({ n: name, t: t, x: text });
     while (guests.length > 50) guests.pop();
     store.set('cyw_guest', guests);
     $('gbText').value = '';
@@ -463,8 +483,8 @@
       return;
     }
     $('dAdminList').innerHTML = customDiary.map(function (d, i) {
-      return '<div class="admin-row"><span class="ar-title">' + (d.private ? '🔒 ' : '') + d.title + '</span>' +
-        '<span class="ar-meta">' + d.date + '</span>' +
+      return '<div class="admin-row"><span class="ar-title">' + (d.private ? '🔒 ' : '') + esc(d.title) + '</span>' +
+        '<span class="ar-meta">' + esc(d.date) + '</span>' +
         '<button class="rbtn" data-edit="' + i + '">编辑</button>' +
         '<button class="rbtn" data-del="' + i + '">删除</button></div>';
     }).join('');
@@ -501,10 +521,10 @@
     if (!title || !raw) { alert('标题和正文都要写哦 ♡'); return; }
     const html = raw.indexOf('<') >= 0 ? raw : raw.split(/\n+/).map(function (l) { return '<p>' + l.replace(/</g, '&lt;') + '</p>'; }).join('');
     const entry = {
-      title: title.replace(/</g, '&lt;'),
-      mood: ($('dMood').value.trim() || '✿ 日常').replace(/</g, '&lt;'),
+      title: title,
+      mood: $('dMood').value.trim() || '✿ 日常',
       date: $('dDate').value.trim(),
-      tags: ($('dTags').value.trim() || '#小窝日常').replace(/</g, '&lt;'),
+      tags: $('dTags').value.trim() || '#小窝日常',
       html: html, raw: raw,
       private: $('dPrivate').checked
     };
@@ -528,7 +548,7 @@
       return;
     }
     $('aAdminList').innerHTML = customAlbum.map(function (it, i) {
-      return '<div class="admin-row"><span class="ar-title">' + (it.k ? '🧩 ' : (it.e + ' ')) + it.t + '</span>' +
+      return '<div class="admin-row"><span class="ar-title">' + (it.k ? '🧩 ' : (esc(it.e) + ' ')) + esc(it.t) + '</span>' +
         '<span class="ar-meta">' + CY.albums[it.cat].cat + '</span>' +
         '<button class="rbtn" data-adel="' + i + '">删除</button></div>';
     }).join('');
@@ -546,7 +566,7 @@
   $('aSubmit').addEventListener('click', function () {
     const t = $('aTitle').value.trim();
     if (!t) { alert('给作品起个名字吧 ♡'); return; }
-    let item = { t: t.replace(/</g, '&lt;'), cat: parseInt($('aCat').value, 10) };
+    let item = { t: t, cat: parseInt($('aCat').value, 10) };
     if ($('aType').value === 'px') {
       item.k = $('aArt').value;
     } else {
@@ -566,8 +586,8 @@
   function renderGuestAdmin() {
     if (!guests.length) { $('gAdminList').innerHTML = '<div class="guest-empty">还没有留言 ♡</div>'; return; }
     $('gAdminList').innerHTML = guests.map(function (g, i) {
-      return '<div class="g-admin-item"><div class="g-head"><span class="g-name">' + g.n + '</span><span class="g-time">' + g.t + '</span></div>' +
-        '<div class="g-text">' + g.x + '</div>' +
+      return '<div class="g-admin-item"><div class="g-head"><span class="g-name">' + esc(g.n) + '</span><span class="g-time">' + esc(g.t) + '</span></div>' +
+        '<div class="g-text">' + esc(g.x) + '</div>' +
         '<div class="g-admin-reply"><input type="text" maxlength="100" placeholder="回复这条留言……" data-ri="' + i + '">' +
         '<button class="rbtn primary" data-rsave="' + i + '">回复</button>' +
         (g.owner ? '<button class="rbtn" data-gdel="' + i + '">删除</button>' : '') + '</div></div>';
@@ -581,7 +601,7 @@
         const now = new Date();
         const pad = function (x) { return String(x).padStart(2, '0'); };
         const t = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
-        const replyTxt = v.replace(/</g, '&lt;');
+        const replyTxt = v;
         const entry = { n: '✦ 星眠', t: t, x: '「' + g.x + '」\n— ✦星眠：' + replyTxt, owner: true, createdAt: (g.createdAt || Date.now()) + 1 };
         guests.unshift(entry);
         while (guests.length > 50) guests.pop();
