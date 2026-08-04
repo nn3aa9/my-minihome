@@ -215,7 +215,7 @@
       if (g.r) reply = '<div class="g-reply"><b>星眠 回复：</b>' + g.r + '</div>';
       return '<div class="guest-item"><div class="g-avatar" style="background:' + c + '">' + emo + '</div>' +
         '<div class="g-main"><div class="g-head"><span class="g-name">' + g.n + '</span><span class="g-time">' + g.t + '</span></div>' +
-        '<div class="g-text">' + g.x + '</div>' + reply + '</div></div>';
+        '<div class="g-text' + (g.owner ? ' owner-reply' : '') + '">' + g.x + '</div>' + reply + '</div></div>';
     }).join('');
     $('homeGuest').innerHTML = guests.slice(0, 3).map(function (g) {
       return '<div class="home-entry"><div class="he-title" style="font-size:12px">' + (g.n === '匿名' ? '👻' : '✿') + ' ' + g.n + '</div>' +
@@ -568,20 +568,33 @@
     $('gAdminList').innerHTML = guests.map(function (g, i) {
       return '<div class="g-admin-item"><div class="g-head"><span class="g-name">' + g.n + '</span><span class="g-time">' + g.t + '</span></div>' +
         '<div class="g-text">' + g.x + '</div>' +
-        '<div class="g-admin-reply"><input type="text" maxlength="100" placeholder="回复这条留言……" value="' + (g.r ? g.r.replace(/"/g, '&quot;') : '') + '" data-ri="' + i + '">' +
+        '<div class="g-admin-reply"><input type="text" maxlength="100" placeholder="回复这条留言……" data-ri="' + i + '">' +
         '<button class="rbtn primary" data-rsave="' + i + '">回复</button>' +
-        '<button class="rbtn" data-gdel="' + i + '">删除</button></div></div>';
+        (g.owner ? '<button class="rbtn" data-gdel="' + i + '">删除</button>' : '') + '</div></div>';
     }).join('');
     $('gAdminList').querySelectorAll('[data-rsave]').forEach(function (b) {
       b.addEventListener('click', function () {
         const i = +b.dataset.rsave;
         const v = $('gAdminList').querySelector('[data-ri="' + i + '"]').value.trim();
-        guests[i].r = v || undefined;
+        if (!v) { alert('写点回复内容哦 ♡'); return; }
+        const g = guests[i];
+        const now = new Date();
+        const pad = function (x) { return String(x).padStart(2, '0'); };
+        const t = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate()) + ' ' + pad(now.getHours()) + ':' + pad(now.getMinutes());
+        const replyTxt = v.replace(/</g, '&lt;');
+        const entry = { n: '✦ 星眠', t: t, x: '「' + g.x + '」\n— ✦星眠：' + replyTxt, owner: true, createdAt: (g.createdAt || Date.now()) + 1 };
+        guests.unshift(entry);
+        while (guests.length > 50) guests.pop();
         store.set('cyw_guest', guests);
-        if (window.CyCloud && cloudMode && guests[i]._id) {
-          window.CyCloud.updateReply(guests[i]._id, guests[i].r).catch(function () {});
+        // 云端同步（READONLY 权限：追加一条带引用的新留言）
+        if (window.CyCloud && cloudMode) {
+          window.CyCloud.addOwnerReply(g.x, replyTxt, g.createdAt).then(function (rec) {
+            const idx = guests.indexOf(entry);
+            if (idx >= 0) { guests[idx]._id = rec._id; store.set('cyw_guest', guests); }
+          }).catch(function () {});
         }
         renderGuests(); renderGuestAdmin();
+        spawnSpark(window.innerWidth / 2, window.innerHeight / 2, '💬');
       });
     });
     $('gAdminList').querySelectorAll('[data-gdel]').forEach(function (b) {
