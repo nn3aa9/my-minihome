@@ -33,7 +33,7 @@ cyworld/
 
 ## 二次开发（拿去搭你自己的小窝）
 1. **改站名/昵称**：`index.html` 里搜「星眠」「迷你小窝」全局替换
-2. **换头像/像素画**：改 `js/data.js` 里的 16x16 像素画数组，或新增 `art.xxx` ��挂到相册
+2. **换头像/像素画**：改 `js/data.js` 里的 16x16 像素画数组，或新增 `art.xxx` 后挂到相册
 3. **换主题色**：改 `css/style.css` 顶部 `:root` 变量（`--pink` / `--lav` 等）
 4. **开/关云端留言板**：
    - 关闭：从 `index.html` 删掉 `cloudbase` 的 `<script>` 和 `js/cloud.js`，留言自动回落本地存储
