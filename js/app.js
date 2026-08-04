@@ -195,6 +195,22 @@
   /* ---------- 留言板（云优先，SDK 失败自动降级本地） ---------- */
   const guests = store.get('cyw_guest', null) || (function () { store.set('cyw_guest', CY.guestSeed); return CY.guestSeed.slice(); })();
   let cloudMode = false;
+  // 云端未就绪时留下的言先进待同步队列，云端就绪后自动补推（弱网/手机不丢留言）
+  let pendingSync = [];
+  function flushPending() {
+    if (!window.CyCloud || !pendingSync.length) return;
+    const batch = pendingSync.slice();
+    pendingSync = [];
+    Promise.all(batch.map(function (p) {
+      const doIt = p.type === 'reply'
+        ? window.CyCloud.addOwnerReply(p.quote, p.replyTxt, p.createdAt)
+        : window.CyCloud.addGuest({ n: p.n, t: p.t, x: p.x });
+      return doIt.then(function (rec) {
+        const i = guests.indexOf(p.entry);
+        if (i >= 0) { guests[i]._id = rec._id; store.set('cyw_guest', guests); }
+      }).catch(function () { pendingSync.push(p); }); // 仍失败则保留，下次再试
+    }));
+  }
 
   // 云端就绪后：拉取云端留言（空则播种种子留言）
   if (window.CyCloud) {
@@ -215,6 +231,7 @@
         list.forEach(function (g) { guests.push(g); });
         cloudMode = true;
         renderGuests();
+        flushPending();
       }).catch(function () {});
     });
   }
@@ -266,13 +283,15 @@
     store.set('cyw_guest', guests);
     $('gbText').value = '';
     renderGuests();
-    // 云端同步（失败则静默留在本地）
-    if (window.CyCloud && cloudMode) {
+    // 云端同步：总是尝试上云；云端未就绪/失败则进待同步队列，就绪后自动补推
+    if (window.CyCloud) {
       const entry = guests[0];
       window.CyCloud.addGuest({ n: entry.n, t: entry.t, x: entry.x }).then(function (g) {
         const i = guests.indexOf(entry);
         if (i >= 0) { guests[i]._id = g._id; store.set('cyw_guest', guests); }
-      }).catch(function () {});
+      }).catch(function () {
+        pendingSync.push({ type: 'add', entry: entry, n: entry.n, t: entry.t, x: entry.x });
+      });
     }
     spawnSpark(window.innerWidth / 2, window.innerHeight / 2, '💌');
   });
@@ -606,12 +625,14 @@
         guests.unshift(entry);
         while (guests.length > 50) guests.pop();
         store.set('cyw_guest', guests);
-        // 云端同步（READONLY 权限：追加一条带引用的新留言）
-        if (window.CyCloud && cloudMode) {
+        // 云端同步（READONLY 权限：追加一条带引用的新留言）；失败进待同步队列
+        if (window.CyCloud) {
           window.CyCloud.addOwnerReply(g.x, replyTxt, g.createdAt).then(function (rec) {
             const idx = guests.indexOf(entry);
             if (idx >= 0) { guests[idx]._id = rec._id; store.set('cyw_guest', guests); }
-          }).catch(function () {});
+          }).catch(function () {
+            pendingSync.push({ type: 'reply', entry: entry, quote: g.x, replyTxt: replyTxt, createdAt: g.createdAt });
+          });
         }
         renderGuests(); renderGuestAdmin();
         spawnSpark(window.innerWidth / 2, window.innerHeight / 2, '💬');
