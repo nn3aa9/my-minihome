@@ -32,22 +32,32 @@ window.CyCloud = (function () {
     if (!ready) return Promise.reject(new Error('not ready'));
     return db.collection(COLL).orderBy('createdAt', 'desc').limit(50).get().then(function (res) {
       return (res.data || []).map(function (d) {
-        return { _id: d._id, n: d.n, t: d.t, x: d.x, r: d.r || undefined, createdAt: d.createdAt };
+        return { _id: d._id, n: d.n, t: d.t, x: d.x, r: d.r || undefined, owner: !!d.owner, createdAt: d.createdAt };
       });
     });
   }
 
   function addGuest(g) {
     if (!ready) return Promise.reject(new Error('not ready'));
-    var data = { n: g.n, t: g.t, x: g.x, createdAt: Date.now() };
+    var data = { n: g.n, t: g.t, x: g.x, owner: false, createdAt: Date.now() };
     return db.collection(COLL).add({ data: data }).then(function (res) {
-      return { _id: res.id, n: g.n, t: g.t, x: g.x, r: undefined, createdAt: data.createdAt };
+      return { _id: res.id, n: g.n, t: g.t, x: g.x, owner: false, createdAt: data.createdAt };
     });
   }
 
-  function updateReply(id, r) {
+  // READONLY 权限下无法 update 他人记录：主人回复 = 追加一条带引用的新留言
+  // createdAt 取「原留言时间 + 1ms」，保证倒序时紧跟在原留言上方
+  function addOwnerReply(quote, reply, originalCreatedAt) {
     if (!ready) return Promise.reject(new Error('not ready'));
-    return db.collection(COLL).doc(id).update({ data: { r: r || '' } });
+    var data = {
+      n: '✦ 星眠',
+      x: '「' + quote + '」\n— ✦星眠：' + reply,
+      owner: true,
+      createdAt: (originalCreatedAt || Date.now()) + 1
+    };
+    return db.collection(COLL).add({ data: data }).then(function (res) {
+      return { _id: res.id, n: data.n, x: data.x, owner: true, createdAt: data.createdAt };
+    });
   }
 
   function removeGuest(id) {
@@ -63,7 +73,7 @@ window.CyCloud = (function () {
     isReady: function () { return ready; },
     fetchGuests: fetchGuests,
     addGuest: addGuest,
-    updateReply: updateReply,
+    addOwnerReply: addOwnerReply,
     removeGuest: removeGuest
   };
 })();
