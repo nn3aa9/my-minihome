@@ -372,7 +372,9 @@ code { background:#fff0f6; border:1px solid #f0cfe0; border-radius:4px; padding:
 .g-text {
   background:#fff; border:2px solid #ffe3ef; border-radius:0 12px 12px 12px;
   padding:8px 12px; margin-top:5px; line-height:1.8; font-size:13px;
+  white-space:pre-line;
 }
+.g-text.owner-reply { background:#f3ecff; border-color:#d9ccf5; }
 .g-reply {
   margin-top:7px; margin-left:16px; background:#fff3e2; border:2px dashed #e8c9a0;
   border-radius:10px; padding:7px 12px; font-size:12px; color:#8a6a4a; line-height:1.6;
