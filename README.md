@@ -15,17 +15,22 @@
   - 日志新增/编辑/删除 · 相册上传 · 留言回复/删除 · 装修设置（心情/BGM/底色）
 - 云端留言板（可选）：接入腾讯云 CloudBase，留言全站共享、换设备可见
 
+## 快速上手
+第一次下载模板？请先看 **[TEMPLATE-GUIDE.md（0 基础快速上手）](./TEMPLATE-GUIDE.md)**：
+下载 → 本地打开 → 改成你的小窝 → 部署上线 → 开云端留言板，全流程 + 常见问题。
+
 ## 文件结构
 ```
 cyworld/
-├── index.html      页面结构与像素房间 SVG
-├── LICENSE         自定义使用许可（仅供个人自用，禁止再分发/上传/商用）
-├── css/style.css   赛我复古主题样式
+├── index.html       页面结构与像素房间 SVG
+├── LICENSE          自定义使用许可（仅供个人自用，禁止再分发/上传/商用）
+├── TEMPLATE-GUIDE.md 0 基础快速上手教程（推荐先看）
+├── css/style.css    赛我复古主题样式
 └── js/
-    ├── data.js     内容数据（日志/相册/涂鸦/像素画）+ 更新入口
-    ├── cloud.js    腾讯云 CloudBase 云端留言板封装（可整体删除来关掉云）
-    ├── bgm.js      WebAudio 芯片音乐引擎
-    └── app.js      交互逻辑 + 主人后台
+    ├── data.js      内容数据（日志/相册/涂鸦/像素画）+ 更新入口
+    ├── cloud.js     腾讯云 CloudBase 云端留言板封装（可整体删除来关掉云）
+    ├── bgm.js       WebAudio 芯片音乐引擎
+    └── app.js       交互逻辑 + 主人后台
 ```
 
 ## 更新内容
@@ -46,6 +51,11 @@ cyworld/
    - 开启：在腾讯云 CloudBase 创建环境 → 建 `guestbook` 集合（权限选「读取全部数据，修改本人数据」）→ 开启匿名登录 → 把环境 ID 填进 `js/cloud.js` 的 `ENV`，并把 `OWNER_HOSTS` 改成你自己的域名（或留空数组 `[]` 表示不限域名）
    - ⚠️ 额度保护：`OWNER_HOSTS` 是域名白名单，只有名单里的域名才会连接云端。原模板只认 `nn3aa9.github.io`，所以你把代码部署到别处时云端自动关闭、留言存本地——**不会占用原作者的环境额度**；换自己的环境 ID 后才能生效
 5. **换 BGM**：改 `js/bgm.js` 的 `tracks` 数组（midi 音符编号序列）
+
+## 更新与反馈
+- 📥 想获取模板更新：点仓库右上角 **Star / Watch** 订阅，或重新下载最新 ZIP
+- 🐛 遇到问题 / 有建议：欢迎到 **Issues** 反馈
+  👉 https://github.com/nn3aa9/my-minihome/issues
 
 ## 使用许可
 本项目采用**自定义使用许可**（见 `LICENSE`）：
