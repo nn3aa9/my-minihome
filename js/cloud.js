@@ -10,7 +10,7 @@
 window.CyCloud = (function () {
   var ENV = 'minihome-d2g0q4ftc7c48c138';   // ← 你的云开发环境 ID（模板占位符：your-env-id-here）
   var COLL = 'guestbook';                   // 数据库集合名（需在控制台手动创建）
-  var OWNER_HOSTS = ['nn3aa9.github.io'];   // ← 允许连接云端的主机白名单（空数组 [] = 任何域名都允许）
+  var OWNER_HOSTS = ['nn3aa9.github.io'];   // ← 允许连接云端的主机白名单（空数组 [] = 任何域名都允��）
 
   var app = null, db = null, ready = false;
   var readyCbs = [];
@@ -52,15 +52,15 @@ window.CyCloud = (function () {
       var state = auth.getLoginState();
       var p = state ? Promise.resolve(state) : auth.signInAnonymously();
       p.then(function (s) {
-        if (!s) throw new Error('匿名登录失败');
+        if (!s) throw new Error('signInAnonymously 解析为空（SDK 已加载但未返回登录态）');
         db = app.database();
         ready = true;
         readyCbs.forEach(function (cb) { try { cb(); } catch (e) {} });
       }).catch(function (e) {
-        console.warn('[CyCloud] 初始化失败，留言将存本地：', e.message || e);
+        console.warn('[CyCloud] 初始化失败，留言将存本地：', (e && (e.message || e.code || e.errMsg || JSON.stringify(e))) || '未知错误', e);
       });
     } catch (e) {
-      console.warn('[CyCloud] 初始化异常，留言将存本地：', e.message || e);
+      console.warn('[CyCloud] 初始化异常，留言将存本地：', (e && (e.message || e.code || e.errMsg || JSON.stringify(e))) || '未知错误', e);
     }
   }
 
